@@ -10,7 +10,6 @@ using osuTK.Graphics;
 using Tetriosu.Game.Gameplay.Components;
 using Tetriosu.Game.Gameplay.Components.BagGenerator;
 using Tetriosu.Game.Gameplay.Components.GamePieces;
-using Tetriosu.Game.Gameplay.GameRuleEnum;
 using Tetriosu.Game.Gameplay.SideBar.HeldPiece;
 using Tetriosu.Game.Gameplay.SideBar.NextPieces;
 using Tetriosu.Game.Input.Keybinds;
@@ -20,7 +19,7 @@ namespace Tetriosu.Game.Gameplay.Playfield
     public partial class PlayfieldContainer : CompositeDrawable, IKeyBindingHandler<FullPieceActions>
     {
         private FullPiece currentPiece;
-        private Container playfieldBlockContainer;
+        private Container blockPiecesContainer;
         private BagGenerator bagGenerator;
         private NextPiecesSideBar nextPiecesSideBar;
         private HeldPieceSideBar heldPieceSideBar;
@@ -39,8 +38,6 @@ namespace Tetriosu.Game.Gameplay.Playfield
 
             InternalChildren = new Drawable[]
             {
-                currentPiece = new FullPiece(120, 16.7, 0.0167, 32, RotationSystemAndKicktable.TetrIoSRS),
-                bagGenerator = new BagGenerator(NewBagGenerationRules.SevenBag),
                 new Box()
                 {
                     Size = GameSetupValues.DEFAULT_VISIBLE_PLAYFIELD_SIZE,
@@ -48,10 +45,12 @@ namespace Tetriosu.Game.Gameplay.Playfield
                     Anchor = Anchor.BottomCentre,
                     Origin = Anchor.BottomCentre,
                 },
-                playfieldBlockContainer = new Container
+                blockPiecesContainer = new Container
                 {
                     RelativeSizeAxes = Axes.Both,
                 },
+                currentPiece = new FullPiece(120, 16.7, 0.0167, 32, RotationSystemAndKicktable.TetrIoSRS),
+                bagGenerator = new BagGenerator(NewBagGenerationRules.SevenBag),
                 nextPiecesSideBar = new NextPiecesSideBar(5)
                 {
                     Anchor = Anchor.BottomRight,
@@ -70,13 +69,15 @@ namespace Tetriosu.Game.Gameplay.Playfield
 
             currentPiece.PiecePlacedEvent += onPiecePlaced;
             currentPiece.PieceHeldEvent += onPieceHeld;
+            currentPiece.LineClearEvent += onLineClear;
         }
 
         protected override void LoadComplete()
         {
             nextPiecesSideBar.LoadNextPiecesSideBar();
-            setNewPiece(bagGenerator.GetNextPieceType());
+            setNewCurrentPiece(bagGenerator.GetNextPieceType());
             updateNextPiecesSideBar();
+
             base.LoadComplete();
         }
 
@@ -97,7 +98,7 @@ namespace Tetriosu.Game.Gameplay.Playfield
             base.Update();
         }
 
-        #region keybinding events
+        #region keybinding
 
         public bool OnPressed(KeyBindingPressEvent<FullPieceActions> e)
         {
@@ -194,27 +195,28 @@ namespace Tetriosu.Game.Gameplay.Playfield
 
         #endregion
 
-        private void onPiecePlaced(object? sender, List<BlockPiece> p)
-        {
-            RemoveBlockPieces(p);
+        #region events 
 
-            setNewPiece(bagGenerator.GetNextPieceType());
+        private void onPiecePlaced(object? sender, BlockPiece pieceToRemove)
+        {
+            removeBlockPieces(pieceToRemove);
+            setNewCurrentPiece(bagGenerator.GetNextPieceType());
             updateNextPiecesSideBar();
         }
 
-        private void onPieceHeld(object? sender, List<BlockPiece> p)
+        private void onPieceHeld(object? sender, List<BlockPiece> fullPieceToRemove)
         {
             string trash = currentPiece.PieceType;
-            RemoveBlockPieces(p);
+            removeBlockPieces(fullPieceToRemove);
 
             if (currentPiece.HeldPieceType != "")
             {
-                setNewPiece(currentPiece.HeldPieceType);
+                setNewCurrentPiece(currentPiece.HeldPieceType);
                 currentPiece.HeldPieceType = trash;
             }
             else
             {
-                setNewPiece(bagGenerator.GetNextPieceType());
+                setNewCurrentPiece(bagGenerator.GetNextPieceType());
                 updateNextPiecesSideBar();
                 currentPiece.HeldPieceType = trash;
             }
@@ -222,11 +224,29 @@ namespace Tetriosu.Game.Gameplay.Playfield
             heldPieceSideBar.UpdateShownPiece(currentPiece.HeldPieceType);
         }
 
-        public void AddBlockPiece(BlockPiece blockPiece) => playfieldBlockContainer.Add(blockPiece);
+        private void onLineClear(object? sender, List<BlockPiece[]> fullRowsToRemove)
+        {
+            foreach (BlockPiece[] fullRow in fullRowsToRemove)
+            {
+                removeBlockPieces(fullRow);
+            }
+        }
 
-        public void RemoveBlockPieces(List<BlockPiece> blockPiece) => playfieldBlockContainer.RemoveRange(blockPiece, true);
+        #endregion
 
-        private void setNewPiece(string pieceType) => currentPiece.SetPiece(pieceType, this);
+        #region piece removal
+
+        public void AddBlockPiece(BlockPiece blockPiece) => blockPiecesContainer.Add(blockPiece);
+
+        private void removeBlockPieces(BlockPiece pieceToRemove) => blockPiecesContainer.Remove(pieceToRemove, true);
+
+        private void removeBlockPieces(List<BlockPiece> fullPieceToRemove) => blockPiecesContainer.RemoveRange(fullPieceToRemove, true);
+
+        private void removeBlockPieces(BlockPiece[] fullRowToRemove) => blockPiecesContainer.RemoveRange(fullRowToRemove, true);
+
+        private void setNewCurrentPiece(string pieceType) => currentPiece.SetPiece(pieceType, this);
+
+        #endregion
 
         private void updateNextPiecesSideBar() => nextPiecesSideBar.UpdateShownPieces();
     }

@@ -16,8 +16,7 @@ namespace Tetriosu.Game.Gameplay
         private PlayfieldContainer playfieldContainer;
         private FullPieceKeybindsContainer fullPieceKeybindsContainer;
 
-        [BackgroundDependencyLoader]
-        private void load()
+        public CustomSoloGameScreen()
         {
             InternalChild = box = new Container
             {

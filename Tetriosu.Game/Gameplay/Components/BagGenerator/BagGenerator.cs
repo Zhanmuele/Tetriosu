@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using osu.Framework.Graphics;
-using Tetriosu.Game.Gameplay.GameRuleEnum;
+using Tetriosu.Game.UsefulFunctions;
 
 namespace Tetriosu.Game.Gameplay.Components.BagGenerator
 {
@@ -34,7 +34,7 @@ namespace Tetriosu.Game.Gameplay.Components.BagGenerator
                 default:
                     throw new InvalidEnumArgumentException($"{nameof(rule)} is not an valid NewBagGenerationRules rule");
             }
-
+        
             bagGeneratorFunction.Invoke();
             fillNextPiecesBar();
         }
@@ -42,7 +42,7 @@ namespace Tetriosu.Game.Gameplay.Components.BagGenerator
         private void generateSevenBag()
         {
             currentBag.AddRange(DEFAULT_PIECE_TYPES);
-            shuffle(currentBag);
+            Collections.ShuffleStringList(currentBag);
         }
 
         private void generateFullRandomBag()
@@ -98,17 +98,6 @@ namespace Tetriosu.Game.Gameplay.Components.BagGenerator
 
                 NextPieceTypes.Add(currentBag[0]);
                 currentBag.RemoveAt(0);
-            }
-        }
-
-        private void shuffle(List<string> list)
-        {
-            int n = list.Count;
-            while (n > 1)
-            {
-                n--;
-                int k = random.Next(n + 1);
-                (list[n], list[k]) = (list[k], list[n]);
             }
         }
     }

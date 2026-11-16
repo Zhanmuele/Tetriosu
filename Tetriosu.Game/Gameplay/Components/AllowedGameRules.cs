@@ -1,4 +1,4 @@
-﻿namespace Tetriosu.Game.Gameplay.GameRuleEnum
+﻿namespace Tetriosu.Game.Gameplay.Components
 {
     public enum NewBagGenerationRules
     {

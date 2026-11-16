@@ -5,7 +5,6 @@ using osu.Framework.Graphics;
 using osu.Framework.Logging;
 using osuTK;
 using Tetriosu.Game.Gameplay.Components.Kicktables;
-using Tetriosu.Game.Gameplay.GameRuleEnum;
 using Tetriosu.Game.Gameplay.Playfield;
 using Tetriosu.Game.MathFunctions;
 
@@ -81,8 +80,9 @@ namespace Tetriosu.Game.Gameplay.Components.GamePieces
 
         #region piece events
 
-        public event EventHandler<List<BlockPiece>>? PiecePlacedEvent;
+        public event EventHandler<BlockPiece>? PiecePlacedEvent;
         public event EventHandler<List<BlockPiece>>? PieceHeldEvent;
+        public event EventHandler<List<BlockPiece[]>>? LineClearEvent;
 
         #endregion
 
@@ -434,9 +434,10 @@ namespace Tetriosu.Game.Gameplay.Components.GamePieces
 
         #region hard drop, hold piece and piece locking
 
-        protected void OnPiecePlaced(List<BlockPiece> p)
+        protected void OnPiecePlaced(BlockPiece p)
         {
             PiecePlacedEvent?.Invoke(this, p);
+            performLineClear();
         }
 
         protected void OnPieceHeld(List<BlockPiece> p)
@@ -456,13 +457,13 @@ namespace Tetriosu.Game.Gameplay.Components.GamePieces
 
         private void lockAndPlacePiece()
         {
-            List<BlockPiece> piecesToRemove = new List<BlockPiece>(50);
+            BlockPiece? pieceToRemove = null;
 
             foreach (BlockPiece p in blockPieces)
             {
                 if (p.IsHidden)
                 {
-                    piecesToRemove.Add(p);
+                    pieceToRemove = p;
                     continue;
                 }
 
@@ -472,7 +473,7 @@ namespace Tetriosu.Game.Gameplay.Components.GamePieces
             }
 
             deactivateLockDelayTimer();
-            OnPiecePlaced(piecesToRemove);
+            OnPiecePlaced(pieceToRemove!);
         }
 
         private void handleHoldPiece()
@@ -688,6 +689,74 @@ namespace Tetriosu.Game.Gameplay.Components.GamePieces
             if (arrDelayTimer != null) { arrDelayTimer -= Time.Elapsed; }
             if (lockDelayTimer != null) { lockDelayTimer -= Time.Elapsed; }
             if (lockDelayTimer <= 0) { lockAndPlacePiece(); }
+        }
+
+        #endregion
+
+        #region perform line clear
+
+        protected void OnLineClear(List<BlockPiece[]> p)
+        {
+            LineClearEvent?.Invoke(this, p);
+        }
+
+        private void performLineClear()
+        {
+            List<int> fullRowsIndexes;
+            List<BlockPiece[]> fullRows = getFullRows(out fullRowsIndexes);
+
+            if (fullRowsIndexes.Count == 0) { return; }
+
+            foreach (int rowIndex in fullRowsIndexes)
+            {
+                foreach (BlockPiece?[] row in playfieldData)
+                {
+                    foreach(BlockPiece? piece in row)
+                    {
+                        if (piece?.BlockPosition.Y < rowIndex)
+                        {
+                            piece.BlockPosition.Y++;
+                            piece.UpdatePosition();
+                        }
+                    }
+                }
+
+                playfieldData.RemoveAt(rowIndex);
+                playfieldData.Insert(0, new BlockPiece?[(int)GameSetupValues.DEFAULT_COLUMS]);
+            }
+
+            OnLineClear(fullRows);
+        }
+
+        private List<BlockPiece[]> getFullRows(out List<int> varFullRowsIndexes)
+        {
+            List<BlockPiece[]> fullRows = new List<BlockPiece[]>(5);
+            List<int> fullRowsIndexes = new List<int>(5);
+            int fullRowIndex = -1;
+            bool isNotRowFull;
+
+            foreach (BlockPiece?[] row in playfieldData)
+            {
+                fullRowIndex++;
+                isNotRowFull = false;
+
+                foreach (BlockPiece? p in row)
+                {
+                    if (p == null)
+                    {
+                        isNotRowFull = true;
+                        break;
+                    }
+                }
+
+                if (isNotRowFull) { continue; }
+
+                fullRowsIndexes.Add(fullRowIndex);
+                fullRows.Add(row!);
+            }
+
+            varFullRowsIndexes = fullRowsIndexes;
+            return fullRows;
         }
 
         #endregion
