@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using osu.Framework.Graphics;
+using Tetriosu.Game.Gameplay.GameSettings;
 using Tetriosu.Game.UsefulFunctions;
 
 namespace Tetriosu.Game.Gameplay.Components.BagGenerator
@@ -42,7 +43,7 @@ namespace Tetriosu.Game.Gameplay.Components.BagGenerator
         private void generateSevenBag()
         {
             currentBag.AddRange(DEFAULT_PIECE_TYPES);
-            Collections.ShuffleStringList(currentBag);
+            CollectionFunctions.ShuffleStringList(currentBag);
         }
 
         private void generateFullRandomBag()

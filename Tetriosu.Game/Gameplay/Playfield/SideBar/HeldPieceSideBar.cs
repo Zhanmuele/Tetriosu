@@ -1,12 +1,11 @@
-﻿using System;
-using osu.Framework.Graphics;
+﻿using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osuTK.Graphics;
-using Tetriosu.Game.Gameplay.Components;
-using Tetriosu.Game.Gameplay.Components.BagGenerator;
+using Tetriosu.Game.Gameplay.Components.GamePieces;
+using Tetriosu.Game.Gameplay.GameSettings;
 
-namespace Tetriosu.Game.Gameplay.SideBar.HeldPiece
+namespace Tetriosu.Game.Gameplay.Playfield.SideBar
 {
     public partial class HeldPieceSideBar : CompositeDrawable
     {

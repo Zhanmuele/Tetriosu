@@ -1,4 +1,4 @@
-﻿namespace Tetriosu.Game.Gameplay.Components
+﻿namespace Tetriosu.Game.Gameplay.GameSettings
 {
     public enum NewBagGenerationRules
     {
@@ -9,8 +9,8 @@
 
     public enum RotationSystemAndKicktable
     {
+        None,
         ClassicSRS,
         TetrIoSRS,
-        None
     }
 }

@@ -2,15 +2,14 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using osu.Framework.Graphics;
-using osu.Framework.Logging;
 using osuTK;
-using Tetriosu.Game.Gameplay.Components.Kicktables;
+using Tetriosu.Game.Gameplay.GameSettings;
 using Tetriosu.Game.Gameplay.Playfield;
-using Tetriosu.Game.MathFunctions;
+using Tetriosu.Game.UsefulFunctions;
 
 namespace Tetriosu.Game.Gameplay.Components.GamePieces
 {
-    public partial class FullPiece : Drawable
+    public partial class CurrentPiece : Drawable
     {
         private List<BlockPiece?[]> playfieldData = new List<BlockPiece?[]>((int)GameSetupValues.DEFAULT_ROWS);
         public string PieceType { get; private set; } = "";
@@ -86,7 +85,7 @@ namespace Tetriosu.Game.Gameplay.Components.GamePieces
 
         #endregion
 
-        public FullPiece(double dasDelayValue, double arrDelayValue, double startingGravityValue, double softDropMultiplierValue, RotationSystemAndKicktable kicktableRule)
+        public CurrentPiece(double dasDelayValue, double arrDelayValue, double startingGravityValue, double softDropMultiplierValue, RotationSystemAndKicktable kicktableRule)
         {
             dasDelay = dasDelayValue;
             arrDelay = arrDelayValue;
@@ -105,13 +104,13 @@ namespace Tetriosu.Game.Gameplay.Components.GamePieces
             {
                 case RotationSystemAndKicktable.ClassicSRS:
                 case RotationSystemAndKicktable.TetrIoSRS:
-                    kicktableCW = AllowedKicktables.CW_KICKTABLE_SRS;
-                    kicktableCCW = AllowedKicktables.CCW_KICKTABLE_SRS;
+                    kicktableCW = Kicktables.CW_KICKTABLE_SRS;
+                    kicktableCCW = Kicktables.CCW_KICKTABLE_SRS;
                     break;
 
                 case RotationSystemAndKicktable.None:
-                    kicktableCW = AllowedKicktables.NONE;
-                    kicktableCCW = AllowedKicktables.NONE;
+                    kicktableCW = Kicktables.NONE;
+                    kicktableCCW = Kicktables.NONE;
                     break;
 
                 default: throw new InvalidEnumArgumentException();
@@ -120,18 +119,18 @@ namespace Tetriosu.Game.Gameplay.Components.GamePieces
             switch (kicktableRule)
             {
                 case RotationSystemAndKicktable.ClassicSRS:
-                    iPieceKicktableCW = AllowedKicktables.CW_I_PIECE_KICKTABLE_CLASSIC_SRS;
-                    iPieceKicktableCCW = AllowedKicktables.CCW_I_PIECE_KICKTABLE_CLASSIC_SRS;
+                    iPieceKicktableCW = Kicktables.CW_I_PIECE_KICKTABLE_CLASSIC_SRS;
+                    iPieceKicktableCCW = Kicktables.CCW_I_PIECE_KICKTABLE_CLASSIC_SRS;
                     break;
 
                 case RotationSystemAndKicktable.TetrIoSRS:
-                    iPieceKicktableCW = AllowedKicktables.CW_I_PIECE_KICKTABLE_TETRIO_SRS;
-                    iPieceKicktableCCW = AllowedKicktables.CCW_I_PIECE_KICKTABLE_TETRIO_SRS;
+                    iPieceKicktableCW = Kicktables.CW_I_PIECE_KICKTABLE_TETRIO_SRS;
+                    iPieceKicktableCCW = Kicktables.CCW_I_PIECE_KICKTABLE_TETRIO_SRS;
                     break;
 
                 case RotationSystemAndKicktable.None:
-                    iPieceKicktableCW = AllowedKicktables.NONE;
-                    iPieceKicktableCCW = AllowedKicktables.NONE;
+                    iPieceKicktableCW = Kicktables.NONE;
+                    iPieceKicktableCCW = Kicktables.NONE;
                     break;
 
                 default: throw new InvalidEnumArgumentException();
@@ -279,6 +278,12 @@ namespace Tetriosu.Game.Gameplay.Components.GamePieces
             {
                 if (dasDelayTimer != null)
                 {
+                    if (arrDelay <= 1)
+                    {
+                        pushPieceToSideOfPlayfield(i);
+                        return;
+                    }
+
                     activateArrTimer();
                     arrDelayTimer -= dasDelayTimer;
                     deactivateDasTimer();
@@ -299,6 +304,11 @@ namespace Tetriosu.Game.Gameplay.Components.GamePieces
             if (leftMovementKeyHeld) { return -1; }
             if (rightMovementKeyHeld) { return 1; }
             return 0;
+        }
+
+        private void pushPieceToSideOfPlayfield(int x)
+        {
+            while (attemptHorizontalMovement(x)) { }
         }
 
         private bool attemptHorizontalMovement(int x)
@@ -345,7 +355,7 @@ namespace Tetriosu.Game.Gameplay.Components.GamePieces
 
         private void handleVerticalMovement()
         {
-            if (gravityTimeMs <= 2 || (isSoftDropKeyHeld && softDropGravityTimeMs <= 2))
+            if (gravityTimeMs <= 1 || (isSoftDropKeyHeld && softDropGravityTimeMs <= 1))
             {
                 pushPieceToBottomOfPlayfield();
                 return;
@@ -450,7 +460,6 @@ namespace Tetriosu.Game.Gameplay.Components.GamePieces
             if (hasHardDropped || !isHardDropKeyHeld) { return; }
 
             hasHardDropped = true;
-            hasHeldPiece = false;
             pushPieceToBottomOfPlayfield();
             lockAndPlacePiece();
         }
@@ -472,6 +481,7 @@ namespace Tetriosu.Game.Gameplay.Components.GamePieces
                 p.PlacePiece();
             }
 
+            hasHeldPiece = false;
             deactivateLockDelayTimer();
             OnPiecePlaced(pieceToRemove!);
         }
@@ -541,9 +551,9 @@ namespace Tetriosu.Game.Gameplay.Components.GamePieces
                     {
                         if (PieceType != "I")
                         {
-                            appliedKick = kicktableCW[CoolerMath.RealIntModulo(rotationState, rotationModuloValue)][failedRotationAttempts];
+                            appliedKick = kicktableCW[MathFunctions.Modulo(rotationState, rotationModuloValue)][failedRotationAttempts];
                         }
-                        else { appliedKick = iPieceKicktableCW[CoolerMath.RealIntModulo(rotationState, rotationModuloValue)][failedRotationAttempts]; }
+                        else { appliedKick = iPieceKicktableCW[MathFunctions.Modulo(rotationState, rotationModuloValue)][failedRotationAttempts]; }
                     }
                     catch (IndexOutOfRangeException)
                     {
@@ -584,9 +594,9 @@ namespace Tetriosu.Game.Gameplay.Components.GamePieces
                     {
                         if (PieceType != "I")
                         {
-                            appliedKick = kicktableCCW[CoolerMath.RealIntModulo(rotationState, rotationModuloValue)][failedRotationAttempts];
+                            appliedKick = kicktableCCW[MathFunctions.Modulo(rotationState, rotationModuloValue)][failedRotationAttempts];
                         }
-                        else { appliedKick = iPieceKicktableCCW[CoolerMath.RealIntModulo(rotationState, rotationModuloValue)][failedRotationAttempts]; }
+                        else { appliedKick = iPieceKicktableCCW[MathFunctions.Modulo(rotationState, rotationModuloValue)][failedRotationAttempts]; }
                     }
                     catch (IndexOutOfRangeException)
                     {
@@ -648,7 +658,7 @@ namespace Tetriosu.Game.Gameplay.Components.GamePieces
 
         private void applyRotationKicktable(List<Vector2> rotatedPositions, Vector2 appliedKick)
         {
-            Vector2Math.AddVector2ToVector2List(rotatedPositions, appliedKick);
+            CollectionFunctions.AddVector2ToVector2List(rotatedPositions, appliedKick);
         }
 
         private void updateRotatedPiecePositions(List<Vector2> rotatedPositions)
@@ -702,8 +712,7 @@ namespace Tetriosu.Game.Gameplay.Components.GamePieces
 
         private void performLineClear()
         {
-            List<int> fullRowsIndexes;
-            List<BlockPiece[]> fullRows = getFullRows(out fullRowsIndexes);
+            List<BlockPiece[]> fullRows = getFullRows(out List<int> fullRowsIndexes);
 
             if (fullRowsIndexes.Count == 0) { return; }
 
@@ -711,7 +720,7 @@ namespace Tetriosu.Game.Gameplay.Components.GamePieces
             {
                 foreach (BlockPiece?[] row in playfieldData)
                 {
-                    foreach(BlockPiece? piece in row)
+                    foreach (BlockPiece? piece in row)
                     {
                         if (piece?.BlockPosition.Y < rowIndex)
                         {

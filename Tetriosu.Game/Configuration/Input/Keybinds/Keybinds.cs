@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using osu.Framework.Input.Bindings;
 
-namespace Tetriosu.Game.Input.Keybinds
+namespace Tetriosu.Game.Configuration.Input.Keybinds
 {
     public enum FullPieceActions
     {

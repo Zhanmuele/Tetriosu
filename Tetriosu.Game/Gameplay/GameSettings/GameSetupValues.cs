@@ -2,9 +2,9 @@
 using osu.Framework.Graphics;
 using osuTK;
 
-namespace Tetriosu.Game.Gameplay.Components
+namespace Tetriosu.Game.Gameplay.GameSettings
 {
-    public class GameSetupValues
+    public static class GameSetupValues
     {
         public const float DEFAULT_ROWS = 50f;
         public const float DEFAULT_VISIBLE_ROWS = 20f;

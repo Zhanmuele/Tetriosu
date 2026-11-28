@@ -7,19 +7,19 @@ using osu.Framework.Graphics.Shapes;
 using osu.Framework.Input.Bindings;
 using osu.Framework.Input.Events;
 using osuTK.Graphics;
-using Tetriosu.Game.Gameplay.Components;
+using Tetriosu.Game.Configuration.Input.Keybinds;
 using Tetriosu.Game.Gameplay.Components.BagGenerator;
 using Tetriosu.Game.Gameplay.Components.GamePieces;
-using Tetriosu.Game.Gameplay.SideBar.HeldPiece;
-using Tetriosu.Game.Gameplay.SideBar.NextPieces;
-using Tetriosu.Game.Input.Keybinds;
+using Tetriosu.Game.Gameplay.GameSettings;
+using Tetriosu.Game.Gameplay.Playfield.SideBar;
 
 namespace Tetriosu.Game.Gameplay.Playfield
 {
     public partial class PlayfieldContainer : CompositeDrawable, IKeyBindingHandler<FullPieceActions>
     {
-        private FullPiece currentPiece;
+        private CurrentPiece currentPiece;
         private Container blockPiecesContainer;
+        private Container ghostPiecesContainer;
         private BagGenerator bagGenerator;
         private NextPiecesSideBar nextPiecesSideBar;
         private HeldPieceSideBar heldPieceSideBar;
@@ -45,11 +45,15 @@ namespace Tetriosu.Game.Gameplay.Playfield
                     Anchor = Anchor.BottomCentre,
                     Origin = Anchor.BottomCentre,
                 },
+                ghostPiecesContainer = new Container
+                {
+                    RelativeSizeAxes = Axes.Both,
+                },
                 blockPiecesContainer = new Container
                 {
                     RelativeSizeAxes = Axes.Both,
                 },
-                currentPiece = new FullPiece(120, 16.7, 0.0167, 32, RotationSystemAndKicktable.TetrIoSRS),
+                currentPiece = new CurrentPiece(120, 16.7, 0.0167, 32, RotationSystemAndKicktable.TetrIoSRS),
                 bagGenerator = new BagGenerator(NewBagGenerationRules.SevenBag),
                 nextPiecesSideBar = new NextPiecesSideBar(5)
                 {
@@ -249,5 +253,5 @@ namespace Tetriosu.Game.Gameplay.Playfield
         #endregion
 
         private void updateNextPiecesSideBar() => nextPiecesSideBar.UpdateShownPieces();
-    }
+    } 
 }

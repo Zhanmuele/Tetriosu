@@ -1,8 +1,8 @@
 ﻿using osuTK;
 
-namespace Tetriosu.Game.Gameplay.Components.Kicktables
+namespace Tetriosu.Game.Gameplay.GameSettings
 {
-    public class AllowedKicktables
+    public static class Kicktables
     {
         // Kicktable to use for J, L, S, T, Z pieces in SRS and variants 
         public static readonly Vector2[][] CW_KICKTABLE_SRS = new Vector2[4][]

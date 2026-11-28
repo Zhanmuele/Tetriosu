@@ -4,8 +4,9 @@ using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osuTK;
+using Tetriosu.Game.Gameplay.GameSettings;
 using Tetriosu.Game.Gameplay.Playfield;
-using Tetriosu.Game.MathFunctions;
+using Tetriosu.Game.UsefulFunctions;
 
 namespace Tetriosu.Game.Gameplay.Components.GamePieces
 {
@@ -108,11 +109,11 @@ namespace Tetriosu.Game.Gameplay.Components.GamePieces
 
             if (!flipPiece)
             {
-                rotatedOffset = Vector2Math.RotateVectorBy90degrees(offset, CCW);
+                rotatedOffset = Vector2Functions.RotateVectorBy90degrees(offset, CCW);
             }
             else
             {
-                rotatedOffset = Vector2Math.RotateVectorBy180degrees(offset);
+                rotatedOffset = Vector2Functions.RotateVectorBy180degrees(offset);
             }
 
             return centerOfRotation + rotatedOffset;

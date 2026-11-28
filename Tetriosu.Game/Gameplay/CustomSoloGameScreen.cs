@@ -2,9 +2,9 @@
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Screens;
+using Tetriosu.Game.Configuration.Input.Keybinds;
 using Tetriosu.Game.Gameplay.Playfield;
 using Tetriosu.Game.Graphics;
-using Tetriosu.Game.Input.Keybinds;
 using Tetriosu.Game.Screens;
 
 namespace Tetriosu.Game.Gameplay

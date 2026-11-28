@@ -1,14 +1,12 @@
-﻿using System;
-using osu.Framework.Allocation;
-using osu.Framework.Graphics;
+﻿using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
-using osu.Framework.Logging;
 using osuTK.Graphics;
-using Tetriosu.Game.Gameplay.Components;
 using Tetriosu.Game.Gameplay.Components.BagGenerator;
+using Tetriosu.Game.Gameplay.Components.GamePieces;
+using Tetriosu.Game.Gameplay.GameSettings;
 
-namespace Tetriosu.Game.Gameplay.SideBar.NextPieces
+namespace Tetriosu.Game.Gameplay.Playfield.SideBar
 {
     public partial class NextPiecesSideBar : CompositeDrawable
     {
@@ -18,7 +16,7 @@ namespace Tetriosu.Game.Gameplay.SideBar.NextPieces
             get;
             set
             {
-                if (value > 5 || value <= 0)
+                if (value > 5 || value < 0)
                 {
                     field = 5;
                     return;
@@ -32,6 +30,7 @@ namespace Tetriosu.Game.Gameplay.SideBar.NextPieces
         {
             nextPiecesCount = numberOfPiecesToShow;
             AutoSizeAxes = Axes.Both;
+
 
             InternalChildren = new Drawable[]
             {
@@ -60,7 +59,7 @@ namespace Tetriosu.Game.Gameplay.SideBar.NextPieces
 
                 nextPiecesContainer.Add(new SideBarFullPiece(pType)
                 {
-                    Y = GameSetupValues.BLOCK_SIZE * (i * 3 + 1) 
+                    Y = GameSetupValues.BLOCK_SIZE * (i * 3 + 1)
                 });
 
                 i++;

@@ -1,14 +1,10 @@
-﻿using System.Collections.Generic;
-using ManagedBass.Fx;
-using OpenTabletDriver.Native.Windows.USB;
-using osu.Framework.Graphics;
+﻿using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osuTK;
-using osuTK.Graphics;
-using Tetriosu.Game.Gameplay.Components;
-using Tetriosu.Game.MathFunctions;
+using Tetriosu.Game.Gameplay.GameSettings;
+using Tetriosu.Game.UsefulFunctions;
 
-namespace Tetriosu.Game.Gameplay.SideBar
+namespace Tetriosu.Game.Gameplay.Components.GamePieces
 {
     public partial class SideBarFullPiece : Container
     {
@@ -36,22 +32,22 @@ namespace Tetriosu.Game.Gameplay.SideBar
             bool hasNegativeX = true;
             while (hasNegativeX)
             {
-                hasNegativeX = vector2ArrayHasNegativeX(ref positions);
+                hasNegativeX = CollectionFunctions.Vector2ArrayHasNegativeX(ref positions);
 
                 if (hasNegativeX)
                 {
-                    Vector2Math.AddVector2ToVector2Array(ref positions, Vector2.UnitX);
+                    CollectionFunctions.AddVector2ToVector2Array(ref positions, Vector2.UnitX);
                 }
             }
 
             bool hasNegativeY = true;
             while (hasNegativeY)
             {
-                hasNegativeY = vector2ArrayHasNegativeY(ref positions);
+                hasNegativeY = CollectionFunctions.Vector2ArrayHasNegativeY(ref positions);
 
                 if (hasNegativeY)
                 {
-                    Vector2Math.AddVector2ToVector2Array(ref positions, Vector2.UnitY);
+                    CollectionFunctions.AddVector2ToVector2Array(ref positions, Vector2.UnitY);
                 }
             }
 
@@ -66,26 +62,6 @@ namespace Tetriosu.Game.Gameplay.SideBar
                     Origin = Anchor.TopLeft,
                 });
             }
-        }
-
-        private static bool vector2ArrayHasNegativeX(ref Vector2[] positions)
-        {
-            foreach (Vector2 pos in positions)
-            {
-                if (pos.X < 0) { return true; }
-            }
-
-            return false;
-        }
-
-        private static bool vector2ArrayHasNegativeY(ref Vector2[] positions)
-        {
-            foreach (Vector2 pos in positions)
-            {
-                if (pos.Y < 0) { return true; }
-            }
-
-            return false;
         }
 
         public override string ToString()
